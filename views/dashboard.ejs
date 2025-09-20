@@ -1,0 +1,189 @@
+<%
+/* ===== Fallback aman (kalau middleware belum aktif) ===== */
+const __ = (typeof t === 'function') ? t : (k) => k;
+const _fmt = (typeof formatMoney === 'function')
+  ? formatMoney
+  : (n) => new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', minimumFractionDigits:0, maximumFractionDigits:0 }).format(Number(n||0));
+const _fromBase = (typeof fromBase === 'function') ? fromBase : (n) => Number(n||0);
+const _formatTanggal = (typeof formatTanggal === 'function')
+  ? formatTanggal
+  : (d) => new Date(d).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+const _lang = (typeof lang !== 'undefined') ? lang : 'id';
+const _currency = (typeof currency !== 'undefined') ? currency : 'IDR';
+%>
+
+<div class="mx-auto w-full max-w-screen-lg xl:max-w-screen-xl">
+
+  <!-- Locale switcher -->
+  <div class="flex justify-end mb-3">
+
+
+    
+    <nav class="inline-flex items-center gap-1 rounded-full border border-slate-700/60 bg-slate-800/60 px-1 py-1 backdrop-blur-md">
+      <a href="?lang=id&currency=IDR"
+         class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition
+                <%= _lang==='id' ? 'bg-slate-900 text-slate-100 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' %>"
+         aria-pressed="<%= _lang==='id' ? 'true' : 'false' %>">
+        <span>🇮🇩</span><span>ID / Rp</span>
+      </a>
+      <a href="?lang=en&currency=USD"
+         class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition
+                <%= _lang==='en' ? 'bg-slate-900 text-slate-100 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' %>"
+         aria-pressed="<%= _lang==='en' ? 'true' : 'false' %>">
+        <span>🇺🇸</span><span>EN / $</span>
+      </a>
+    </nav>
+
+<!-- Layout: currency switch -->
+<form class="flex justify-end ml-1">
+  <label class="sr-only" for="currency">Currency</label>
+  <select id="currency"
+          class="rounded-full bg-slate-800/60 border border-slate-700/60 text-xs px-3 py-1.5 text-slate-200"
+          onchange="location.search = new URLSearchParams({lang:'<%= lang %>', currency:this.value}).toString()">
+    <% (supportedCurrencies || ['IDR','USD']).forEach(c => { %>
+      <option value="<%= c %>" <%= currency===c ? 'selected' : '' %>><%= c %></option>
+    <% }) %>
+  </select>
+  <% if (fx && fx.updatedAt) { %>
+    <span class="ml-2 text-[11px] text-slate-400 self-center">
+      1 <%= fx.base %> = 
+      <%= (currency===fx.base) ? '1' : new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(fx.rates[currency] || 1) %> <%= currency %>
+      • updated <%= new Date(fx.updatedAt).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) %>
+    </span>
+  <% } %>
+</form>
+
+
+  </div>
+
+  <h1 class="text-xl font-bold mb-4"><%= __('Dashboard') %></h1>
+
+<!-- Summary -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+  <div class="stat ok">
+    <div class="label text-base md:text-lg lg:text-lg"><%= __('Income') %></div>
+    <div class="value text-2xl sm:text-2xl xl:text-3xl font-bold xl:pt-2"><%= formatMoney(income) %></div>
+  </div>
+  <div class="stat bad">
+    <div class="label text-base md:text-lg lg:text-lg"><%= __('Expense') %></div>
+    <div class="value text-2xl sm:text-2xl xl:text-3xl font-bold xl:pt-2"><%= formatMoney(expense) %></div>
+  </div>
+  <div class="stat">
+    <div class="label text-base md:text-lg lg:text-lg "><%= __('Balance') %></div>
+    <div class="value text-2xl sm:text-2xl xl:text-3xl font-bold xl:pt-2"><%= formatMoney(balance) %></div>
+  </div>
+</div>
+
+  <!-- Form tambah -->
+  <form method="POST" action="/transactions/add" class="space-y-3 mb-4">
+    <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% } %>
+
+    <select name="type" class="select" aria-label="<%= __('Type') %>">
+      <option value="income"><%= __('IncomeType') %></option>
+      <option value="expense"><%= __('ExpenseType') %></option>
+    </select>
+
+    <% const isUSD = _currency === 'USD'; %>
+    <input
+      type="number"
+      name="amount"
+      required
+      class="input"
+      placeholder="<%= __('Amount') %>"
+      min="<%= isUSD ? 1 : 0 %>"
+      step="<%= isUSD ? 1 : 1000 %>"
+      inputmode="numeric"
+    />
+    <% if (isUSD) { %>
+      <p class="text-[12px] text-gray-400 mt-1 pl-1"><%= _lang==='en' ? 'Minimum $1' : 'Minimal $1' %></p>
+    <% } %>
+
+    <input type="text" name="description" placeholder="<%= __('Description') %>" class="input">
+    <button class="btn btn-primary"><%= __('Add') %></button>
+  </form>
+
+  <!-- Filter & Clear -->
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <div class="filters space-x-2 text-sm">
+      <a href="/transactions/dashboard" class="<%= currentFilter==='all' ? 'active' : '' %>"><%= __('All') %></a>
+      <a href="/transactions/dashboard?type=income" class="<%= currentFilter==='income' ? 'active' : '' %>"><%= __('Income') %></a>
+      <a href="/transactions/dashboard?type=expense" class="<%= currentFilter==='expense' ? 'active' : '' %>"><%= __('Expense') %></a>
+    </div>
+
+    <form method="POST" action="/transactions/clear"
+          onsubmit="return confirm('<%= _lang==='en' ? 'Delete all transactions? This cannot be undone.' : 'Hapus semua riwayat transaksi? Tindakan ini tidak bisa dibatalkan.' %>');">
+      <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% } %>
+      <button class="btn btn-danger" style="width:auto;padding:.4rem .7rem;"><%= __('ClearAll') %></button>
+    </form>
+  </div>
+
+  <h2 class="font-semibold pb-3"><%= __('TransactionHistory') %></h2>
+
+  <!-- HANYA BAGIAN INI YANG SCROLL -->
+  <div class="max-h-[60vh] overflow-auto pr-1">
+    <ul class="space-y-2">
+      <% if (transactions.length === 0) { %>
+        <li class="py-4 text-center text-sm text-slate-400 border border-dashed border-slate-700/60 rounded-lg bg-slate-800/30">
+          <%= _lang==='en' ? 'No transactions yet.' : 'Belum ada transaksi.' %>
+        </li>
+      <% } %>
+
+      <% transactions.forEach((transaction) => {
+           const amountDisp = (typeof transaction.amountDisplay !== 'undefined')
+             ? transaction.amountDisplay
+             : _fromBase(transaction.amount);
+      %>
+        <li class="flex items-start justify-between gap-4 p-3 rounded-xl border border-slate-700/60 bg-slate-800/40 hover:bg-slate-800/70 hover:border-slate-600 transition">
+          <!-- Kiri: badge + deskripsi + tanggal -->
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide
+                <%= (transaction.type==='income')
+                      ? 'text-green-400 bg-green-500/10 border border-green-500/40'
+                      : 'text-red-400 bg-red-500/10 border border-red-500/40' %>">
+                <%= transaction.type === 'income' ? __('Income') : __('Expense') %>
+              </span>
+              <span class="text-xs text-slate-400 p-0.5"><%= _formatTanggal(transaction.date) %></span>
+            </div>
+
+            <% if (transaction.description) { %>
+              <div class="font-semibold text-slate-200/70 hover:text-slate-200/85 transition-colors leading-tight truncate p-0.5 pl-1"
+                   title="<%= transaction.description %>">
+                <%= transaction.description %>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Kanan: jumlah + hapus -->
+          <div class="flex items-center gap-3">
+            <div class="whitespace-nowrap text-right font-extrabold text-sm
+                        <%= transaction.type==='income' ? 'text-green-400' : 'text-red-400' %>">
+              <%= _fmt(amountDisp) %>
+            </div>
+
+            <form action="/transactions/delete/<%= transaction._id %>" method="POST"
+                  onsubmit="return confirm('<%= _lang==='en' ? 'Delete this transaction?' : 'Hapus transaksi ini?' %>')">
+              <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <% } %>
+              <button type="submit"
+                      class="px-2.5 py-2.5 text-xs rounded-lg border border-red-500/40 bg-red-500/10 text-red-300
+                             hover:bg-red-500/20 hover:border-red-400 transition focus:outline-none focus:ring-2 focus:ring-red-400/40"
+                      aria-label="<%= __('Delete') %>">
+                🗑️ <span class="sr-only"><%= __('Delete') %></span>
+              </button>
+            </form>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <a href="/logout" class="btn-link"><%= __('Logout') %></a>
+  </div>
+</div>

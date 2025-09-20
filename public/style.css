@@ -1,0 +1,347 @@
+/* ===== Dark Mode — modern & legible ===== */
+:root{
+  color-scheme: dark;
+
+  /* Background & accent */
+  --bg: #0b1220; /* slate-950-ish */
+  --bg-accent:
+    radial-gradient(1200px 600px at 10% -10%, #0284c7 0%, transparent 50%),
+    radial-gradient(1000px 500px at 90% 0%,  #06b6d4 0%, transparent 45%),
+    linear-gradient(180deg, #0a0f1a 0%, #0b1220 60%, #0a0f1a 100%);
+
+  /* Surfaces */
+  --card-bg: rgba(17, 24, 39, 0.78);    /* slate-800 w/ glass */
+  --card-border: rgba(148,163,184,.14); /* slate-400 alpha */
+  --shadow: 0 12px 40px rgba(2,6,23,.55);
+
+  /* Text */
+  --text:  #e5e7eb;  /* slate-200 */
+  --muted: #94a3b8;  /* slate-400 */
+
+  /* Accents */
+  --ok:   #22c55e; /* green-500 */
+  --bad:  #f87171; /* red-400  */
+  --link: #60a5fa; /* blue-400 */
+  --ring: #60a5fa;
+
+  --radius: 16px;
+}
+
+/* ===== Base ===== */
+body{
+  background: var(--bg);
+  background-image: var(--bg-accent);
+  background-attachment: fixed;
+  color: var(--text);
+}
+.card{
+  background: var(--card-bg);
+  backdrop-filter: saturate(120%) blur(10px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ===== Typography ===== */
+h1{ color: var(--text); }
+h2{ color: var(--text); }
+
+/* ===== Inputs & selects ===== */
+.input, .select{
+  width: 100%;
+  background: rgba(2,6,23,.55);     /* slate-900 glass */
+  color: var(--text);
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 12px;
+  padding: 10px 12px;
+  outline: none;
+  transition: box-shadow .2s, border-color .2s, transform .05s;
+}
+.input::placeholder{ color: rgba(148,163,184,.65); }
+.input:focus, .select:focus{
+  border-color: var(--ring);
+  box-shadow: 0 0 0 4px rgba(96,165,250,.25);
+}
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-block;
+  width:100%;
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-align:center;
+  font-weight: 700;
+  color: var(--text);
+  transition: transform .06s ease, box-shadow .2s ease, opacity .2s;
+  box-shadow: 0 8px 20px rgba(2,6,23,.4);
+}
+.btn:active{ transform: translateY(1px); }
+.btn-primary{ background: #16a34a; color:#08130a; }         /* green-600 with dark text for pop */
+.btn-primary:hover{ filter: brightness(1.05); }
+.btn-danger{ background: rgba(239,68,68,.14); color:#fecaca; }
+.btn-link{ color: var(--link); text-decoration: underline; }
+
+/* ===== Filters (chips) ===== */
+.filters a{
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border:1px solid rgba(148,163,184,.22);
+  color: var(--text);
+  background: rgba(2,6,23,.45);
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+.filters a:hover{
+  background: rgba(30,58,138,.35);      /* indigo-ish */
+  border-color: rgba(99,102,241,.45);
+  box-shadow: 0 0 0 3px rgba(99,102,241,.18);
+}
+.filters a.active{
+  background:#1d4ed8;                   /* blue-700 */
+  border-color:#1d4ed8;
+  color:#eef2ff;
+  box-shadow: 0 0 0 3px rgba(29,78,216,.25);
+}
+
+/* ===== Summary cards ===== */
+.summary{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat{
+  border:1px solid rgba(148,163,184,.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(2,6,23,.45);
+}
+.stat .label{ font-size:12px; color:var(--muted); }
+.stat .value{ font-weight:800; margin-top:2px; color: var(--text); }
+.stat.ok{
+  background: rgba(34,197,94,.10);
+  border-color: rgba(34,197,94,.35);
+}
+.stat.bad{
+  background: rgba(239,68,68,.10);
+  border-color: rgba(239,68,68,.35);
+}
+
+/* ===== List ===== */
+.list{ display:grid; gap:10px; margin-top:8px; }
+.list-item{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:12px 14px;
+  border-radius: 12px;
+  background: rgba(2,6,23,.45);
+  border:1px solid rgba(148,163,184,.16);
+  transition: transform .06s ease, box-shadow .2s;
+}
+.list-item:hover{ transform: translateY(-1px); box-shadow: 0 10px 22px rgba(2,6,23,.45); }
+.list-item.income{
+  background: linear-gradient(0deg, rgba(34,197,94,.12), rgba(34,197,94,.12)), rgba(2,6,23,.45);
+  border-color: rgba(34,197,94,.35);
+}
+.list-item.expense{
+  background: linear-gradient(0deg, rgba(239,68,68,.12), rgba(239,68,68,.12)), rgba(2,6,23,.45);
+  border-color: rgba(239,68,68,.35);
+}
+.item-title{ font-weight: 700; color: var(--text); }
+.item-sub{ font-size:12px; color: var(--muted); }
+
+.link-danger{
+  font-size:12px;
+  color:#fca5a5;
+  text-decoration: underline;
+}
+
+/* Divider & footer */
+hr.sep{ border:none; height:1px; background:linear-gradient(90deg,transparent,rgba(148,163,184,.25),transparent); margin:12px 0; }
+.footer{ margin-top:14px; display:flex; justify-content:flex-end; }
+
+/* ===== Layout util ===== */
+:root{
+  --gutter: clamp(16px, 2vw, 28px);
+}
+
+/* Container default (sudah ada), tetap center */
+.container{
+  width: min(100%, 920px);
+  padding: var(--gutter);
+  margin-inline: auto; /* lurus & center secara horizontal */
+}
+
+/* Lebar maksimal untuk dashboard */
+.container--wide{
+  width: 100%;
+  max-width: 1200px;  /* atur sesuai selera: 992 / 1200 / 1440 */
+}
+
+/* Kartu isi: penuh tinggi layar & scroll internal */
+.card--scroll{
+  /* tinggi maksimal = tinggi viewport - padding atas+bawah container */
+  max-height: calc(100dvh - (var(--gutter) * 2));
+  overflow: auto;                /* biar konten bisa di-scroll */
+  scrollbar-gutter: stable;      /* biar layout nggak loncat saat scrollbar muncul */
+}
+
+/* (opsional) scrollbar halus & modern */
+.card--scroll::-webkit-scrollbar{ width: 10px; }
+.card--scroll::-webkit-scrollbar-track{
+  background: transparent;
+}
+.card--scroll::-webkit-scrollbar-thumb{
+  background: rgba(148,163,184,.35);
+  border-radius: 999px;
+}
+.card--scroll:hover::-webkit-scrollbar-thumb{
+  background: rgba(148,163,184,.55);
+}
+/* Hanya riwayat yang scroll */
+.list-scroll{
+  /* tinggi fleksibel: minimal 260px, default ~48vh, maksimal 60vh */
+  max-height: clamp(260px, 48vh, 60vh);
+  overflow: auto;
+  padding-right: 4px;         /* ruang untuk scrollbar agar teks tak ke-cut */
+  margin-top: 8px;
+  scrollbar-gutter: stable;
+}
+
+/* Scrollbar yang halus (dark) */
+.list-scroll::-webkit-scrollbar{ width: 10px; }
+.list-scroll::-webkit-scrollbar-track{ background: transparent; }
+.list-scroll::-webkit-scrollbar-thumb{
+  background: rgba(148,163,184,.35);
+  border-radius: 999px;
+}
+.list-scroll:hover::-webkit-scrollbar-thumb{
+  background: rgba(148,163,184,.55);
+}
+
+/* Opsional: agar header “Riwayat Transaksi” tetap terlihat saat list panjang */
+.sticky-toolbar{
+  position: sticky; top: 0;
+  margin: 0 calc(var(--gutter) * -1) 8px;        /* full-bleed dalam card */
+  padding: 8px var(--gutter);
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--card-border);
+  backdrop-filter: saturate(120%) blur(8px);
+  z-index: 5;
+}
+/* ====== Hover Modern Enhancements ====== */
+
+/* Summary cards hover: lift + glow halus */
+.stat{
+  transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  will-change: transform;
+}
+.stat:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(2,6,23,.45);
+}
+.stat.ok:hover{
+  background: linear-gradient(0deg, rgba(34,197,94,.16), rgba(34,197,94,.16)), rgba(2,6,23,.45);
+  border-color: rgba(34,197,94,.55);
+}
+.stat.bad:hover{
+  background: linear-gradient(0deg, rgba(239,68,68,.16), rgba(239,68,68,.16)), rgba(2,6,23,.45);
+  border-color: rgba(239,68,68,.55);
+}
+
+/* Input/select: highlight halus saat hover */
+.input, .select{
+  transition: border-color .15s ease, box-shadow .15s ease, background .2s ease, transform .06s ease;
+}
+.input:hover, .select:hover{
+  border-color: rgba(147,197,253,.45);
+}
+.input:focus-visible, .select:focus-visible{
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 4px rgba(96,165,250,.28);
+}
+
+/* Buttons: pop + soft glow */
+.btn{
+  transition: transform .08s ease, box-shadow .2s ease, filter .15s ease, opacity .2s ease;
+}
+.btn:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(2,6,23,.45);
+}
+.btn:active{
+  transform: translateY(0);
+  box-shadow: 0 8px 18px rgba(2,6,23,.38);
+}
+.btn-primary:hover{
+  filter: brightness(1.05);
+  box-shadow: 0 0 0 6px rgba(34,197,94,.18), 0 14px 30px rgba(2,6,23,.45);
+}
+.btn-danger:hover{
+  background: rgba(239,68,68,.20);
+  box-shadow: 0 0 0 6px rgba(239,68,68,.15);
+}
+
+/* Filter chips: fokus & active lebih tegas */
+.filters a{
+  transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .06s ease;
+}
+.filters a:hover{
+  transform: translateY(-1px);
+}
+.filters a.active{
+  background:#1d4ed8;
+  border-color:#1d4ed8;
+  color:#eef2ff;
+  box-shadow: 0 6px 18px rgba(29,78,216,.35);
+}
+.filters a.active:hover{
+  filter: brightness(1.06);
+}
+
+/* List items: lift + accent bar animasi */
+.list-item{
+  position: relative;
+  overflow: hidden;
+  transition: transform .08s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.list-item::before{
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0px;
+  background: linear-gradient(180deg, rgba(99,102,241,.8), rgba(56,189,248,.8));
+  transition: width .2s ease;
+  opacity: .8;
+}
+.list-item:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(2,6,23,.48);
+}
+.list-item:hover::before{ width: 4px; }
+.list-item.income:hover{
+  background: linear-gradient(0deg, rgba(34,197,94,.18), rgba(34,197,94,.18)), rgba(2,6,23,.45);
+  border-color: rgba(34,197,94,.55);
+}
+.list-item.expense:hover{
+  background: linear-gradient(0deg, rgba(239,68,68,.18), rgba(239,68,68,.18)), rgba(2,6,23,.45);
+  border-color: rgba(239,68,68,.55);
+}
+
+/* Link aksi hapus: underline offset + warna tegas */
+.link-danger{
+  text-underline-offset: 3px;
+  transition: color .15s ease, text-underline-offset .15s ease, filter .15s ease, transform .06s ease;
+}
+.link-danger:hover{
+  color:#fecaca; /* red-200 */
+  text-underline-offset: 4px;
+  filter: drop-shadow(0 2px 6px rgba(239,68,68,.35));
+}
+
+/* Smoothness untuk pengguna prefer-reduced-motion */
+@media (prefers-reduced-motion: reduce){
+  .stat, .btn, .filters a, .list-item, .input, .select, .link-danger{
+    transition: none !important;
+  }
+}
+
+.list-item::before { width: 0; transition: width .2s ease, opacity .2s; opacity:.6; }
+.list-item:hover::before { width: 2px; opacity:.9; } /* dari 4px → 2px */
+
+

@@ -1,0 +1,99 @@
+<div class="flex justify-end mb-3">
+  <nav class="inline-flex items-center gap-1 rounded-full border border-slate-700/60 bg-slate-800/60 px-1 py-1 backdrop-blur-md">
+    <a
+      href="?lang=id&currency=IDR"
+      class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition
+             <%= lang==='id' ? 'bg-slate-900 text-slate-100 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' %>"
+      aria-pressed="<%= lang==='id' ? 'true' : 'false' %>"
+    >
+      <span>🇮🇩</span>
+      <span>ID / Rp</span>
+    </a>
+
+    <a
+      href="?lang=en&currency=USD"
+      class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition
+             <%= lang==='en' ? 'bg-slate-900 text-slate-100 shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' %>"
+      aria-pressed="<%= lang==='en' ? 'true' : 'false' %>"
+    >
+      <span>🇺🇸</span>
+      <span>EN / $</span>
+    </a>
+  </nav>
+</div>
+
+<% const __ = (typeof t === 'function') ? t : (k => k); %>
+
+<h1 class="text-2xl font-extrabold mb-1"><%= __('Login') %></h1>
+<p class="text-sm text-gray-400 mb-4">
+  <%= (typeof lang!=='undefined' && lang==='en') ? 'Access your account to continue.' : 'Masuk ke akun untuk melanjutkan.' %>
+</p>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="mb-3 text-sm text-red-300"><%= error %></div>
+<% } %>
+
+<form method="POST" action="/login" class="space-y-4">
+  <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% } %>
+
+  <div>
+    <label for="username" class="block text-xs tracking-wide mb-1 text-gray-300"><%= __('Username') %></label>
+    <input
+      id="username"
+      name="username"
+      type="text"
+      autocomplete="username"
+      required
+      class="input"
+      placeholder="username"
+      value="<%= (typeof prev !== 'undefined' && prev && prev.username) ? prev.username : '' %>">
+  </div>
+
+  <div>
+    <label for="password" class="block text-xs tracking-wide mb-1 text-gray-300"><%= __('Password') %></label>
+    <div class="relative">
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        class="input pr-10"
+        placeholder="••••••••">
+      <button
+        type="button"
+        aria-label="<%= (typeof lang!=='undefined' && lang==='en') ? 'Show password' : 'Tampilkan password' %>"
+        class="absolute inset-y-0 right-2 my-auto px-2 rounded-md text-gray-400 hover:text-gray-200"
+        data-toggle="password">👁️</button>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-full"><%= __('SignIn') %></button>
+</form>
+
+<p class="mt-3 text-sm text-gray-300">
+  <%= __('NoAccountQ') %>
+  <a href="/register" class="btn-link"><%= __('SignUp') %></a>
+</p>
+
+<script>
+  // Toggle show/hide password
+  (function () {
+    const input = document.getElementById('password');
+    const btn = document.querySelector('[data-toggle="password"]');
+    if (!input || !btn) return;
+
+    btn.addEventListener('click', () => {
+      const hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      btn.setAttribute(
+        'aria-label',
+        hidden
+          ? '<%= (typeof lang!=="undefined" && lang==="en") ? "Hide password" : "Sembunyikan password" %>'
+          : '<%= (typeof lang!=="undefined" && lang==="en") ? "Show password" : "Tampilkan password" %>'
+      );
+    });
+  })();
+</script>
